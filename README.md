@@ -16,13 +16,14 @@ Fabric and NeoForge mod for **Plasmo Voice** that adds a full voice changer with
 - `versions/fabric-26.1` - Fabric build for Minecraft 26.1
 - `versions/fabric-26.2` - Fabric build for Minecraft 26.2
 - `versions/fabric-26.3` - Fabric build for Minecraft 26.3
+- `versions/fabric-26.4` - Fabric build for Minecraft 26.4 (Plasmo Voice 2.2)
 - `versions/neoforge-1.21` - NeoForge build for Minecraft 1.21 - 1.21.8
 - `versions/neoforge-1.21.9` - NeoForge build for Minecraft 1.21.9 - 1.21.10
 - `versions/neoforge-1.21.11` - NeoForge build for Minecraft 1.21.11
 - `versions/neoforge-26.1` - NeoForge build for Minecraft 26.1
 - `versions/neoforge-26.2` - NeoForge build for Minecraft 26.2
 - `versions/neoforge-26.3` - NeoForge build for Minecraft 26.3
-- `build-version.bat fabric-26.3` - build one version (also accepts `fabric-1.21`, `fabric-26.1`, `fabric-26.2`, `neoforge-1.21`, `neoforge-26.1`, `neoforge-26.2`, `neoforge-26.3`)
+- `build-version.bat fabric-26.3` - build one version (also accepts `fabric-1.21`, `fabric-26.1`, `fabric-26.2`, `fabric-26.4`, `neoforge-1.21`, `neoforge-26.1`, `neoforge-26.2`, `neoforge-26.3`)
 - `build-all.bat` - build all Fabric and NeoForge versions into `dist/`
 - `tools/runtime-check/check.py` - launch real game clients with the jars in `dist/` and walk through the studio on every supported version; see its README
 - `scripts/sync-versions.ps1` - copy the shared sources from the root project into every fork. The root is the source of truth; only `client/compat`, `client/ui/compat` and the NeoForge entry points differ per version
@@ -56,6 +57,7 @@ Fabric and NeoForge mod for **Plasmo Voice** that adds a full voice changer with
 | 26.1 - 26.1.2 | yes | yes |
 | 26.2 | yes | yes |
 | 26.3 | yes | yes |
+| 26.4 | yes | not yet, Plasmo Voice has no NeoForge build for 26.4 |
 
 
 ### 🎮 Getting started

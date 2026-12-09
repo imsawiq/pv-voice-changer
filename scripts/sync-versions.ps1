@@ -35,6 +35,11 @@ $CommonExclusions = @(
     "org\sawiq\client\compat\",
     "org\sawiq\client\ui\compat\"
 )
+# Plasmo Voice 2.2, the only version for 26.4, rebuilt its settings tabs, so
+# the 26.4 fork keeps its own copy of the mixin that adds our section.
+$Plasmo22Exclusions = @(
+    "org\sawiq\mixin\client\ActivationTabWidgetMixin.java"
+)
 $NeoForgeExclusions = @(
     "org\sawiq\PvVoiceChanger.java",
     "org\sawiq\client\PvVoiceChangerClient.java"
@@ -46,6 +51,7 @@ $Forks = @(
     @{ Name = "fabric-26.1";   Loader = "fabric" }
     @{ Name = "fabric-26.2";   Loader = "fabric" }
     @{ Name = "fabric-26.3";   Loader = "fabric" }
+    @{ Name = "fabric-26.4";   Loader = "fabric"; Plasmo22 = $true }
     @{ Name = "neoforge-1.21"; Loader = "neoforge" }
     @{ Name = "neoforge-1.21.9";  Loader = "neoforge" }
     @{ Name = "neoforge-1.21.11"; Loader = "neoforge" }
@@ -97,6 +103,9 @@ foreach ($fork in $Forks) {
     $exclusions = $CommonExclusions
     if ($fork.Loader -eq "neoforge") {
         $exclusions = $CommonExclusions + $NeoForgeExclusions
+    }
+    if ($fork.Plasmo22) {
+        $exclusions = $exclusions + $Plasmo22Exclusions
     }
 
     $copied = 0
