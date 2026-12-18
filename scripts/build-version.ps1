@@ -69,13 +69,19 @@ if (-not (Test-Path $GradleBat)) {
 
 $OldJavaHome = $env:JAVA_HOME
 $OldPath = $env:Path
-$Jdk25 = "C:\Users\sawiq\.gradle\jdks\eclipse_adoptium-25-amd64-windows.2"
+# Loom for 26.4 needs Gradle running on Java 25. Gradle and IntelliJ both
+# download JDKs into the user profile, and the folder names change with the
+# vendor and version, so take whichever 25 is there.
+$Jdk25 = Get-ChildItem -Directory -ErrorAction SilentlyContinue `
+        (Join-Path $HOME ".gradle\jdks"), (Join-Path $HOME ".jdks") |
+    Where-Object { $_.Name -match "(^|[-_])(jdk-?)?25([._-]|$)" -and (Test-Path (Join-Path $_.FullName "bin\java.exe")) } |
+    Select-Object -First 1 -ExpandProperty FullName
 
 try {
     $GradleProperties = Join-Path $ProjectDir "gradle.properties"
     $UsesPinnedJava = (Test-Path $GradleProperties) -and ((Get-Content $GradleProperties) -match "^org\.gradle\.java\.home=")
 
-    if (-not $UsesPinnedJava -and (Test-Path $Jdk25)) {
+    if (-not $UsesPinnedJava -and $Jdk25) {
         $env:JAVA_HOME = $Jdk25
         $env:Path = "$env:JAVA_HOME\bin;$env:Path"
     }
