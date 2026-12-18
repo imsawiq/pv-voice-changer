@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.8.1
+
+### Fixed
+- **Plasmo Voice 2.2 no longer crashes the game** when its settings are opened.
+  2.2 rebuilt the settings tabs, and the voice changer section was still
+  added the 2.1 way.
+- **Training no longer fills the disk.** Once a voice is trained, the clips,
+  features and checkpoints it was trained from are deleted, over a gigabyte
+  per voice. Leftovers from earlier versions go at the next start.
+
+### Changed
+- **The AI engine can go on another drive.** The install screen has a
+  drive button, and says how much space the engine takes there and how much
+  is free.
+- Plasmo Voice 2.2 is required on 1.21.11 and newer. The 1.21 - 1.21.8 jars
+  work with both 2.1 and 2.2, since 1.21.2, 1.21.3 and 1.21.5 never got 2.2.
+  1.21.9 - 1.21.10 have no 2.2 either and refuse to load with it.
+
 ## 1.8.0
 
 ### Added
