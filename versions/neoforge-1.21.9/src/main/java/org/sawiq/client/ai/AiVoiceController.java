@@ -37,6 +37,7 @@ import org.sawiq.client.ai.engine.wokada.WOkadaEngine;
 import org.sawiq.client.ai.install.EngineFiles;
 import org.sawiq.client.ai.install.EngineInstaller;
 import org.sawiq.client.ai.install.EngineProcess;
+import org.sawiq.client.ai.install.TrainingLeftovers;
 import org.sawiq.client.ai.runtime.AiVoiceRuntime;
 import org.sawiq.client.ai.runtime.AiVoiceStream;
 
@@ -146,6 +147,7 @@ public final class AiVoiceController {
             PvVoiceChanger.LOGGER.warn("Could not read the AI voice settings; starting from defaults", exception);
         }
         this.installer.resumeInterruptedInstall();
+        submitProbe(TrainingLeftovers::clearFinishedJobs);
     }
 
     public void shutdown() {
@@ -593,6 +595,7 @@ public final class AiVoiceController {
             if (previous.isRunning() && next.isDone()) {
                 this.finishedTraining = next.name();
                 refresh();
+                TrainingLeftovers.clearFinishedJobs();
             }
         });
     }
