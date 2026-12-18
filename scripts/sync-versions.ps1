@@ -9,6 +9,9 @@
     loader. Those live in org/sawiq/client/compat and org/sawiq/client/ui/compat
     (plus the loader entry points on NeoForge) and are never touched here.
 
+    src/plasmo21 holds the Plasmo Voice 2.1 mixin for jars that support both
+    2.1 and 2.2. It is copied only into forks that build it.
+
     Files that were deleted from the root are also deleted from the forks, so a
     removed class cannot linger and keep a fork compiling against something that
     no longer exists.
@@ -28,6 +31,7 @@ $ErrorActionPreference = "Stop"
 
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $SourceRoots = @("src\main\java", "src\main\resources\assets")
+$Plasmo21SourceRoot = "src\plasmo21\java"
 
 # Paths, relative to a source root, that each fork owns. Everything else is
 # overwritten from the root project.
@@ -35,9 +39,9 @@ $CommonExclusions = @(
     "org\sawiq\client\compat\",
     "org\sawiq\client\ui\compat\"
 )
-# Plasmo Voice 2.2, the only version for 26.4, rebuilt its settings tabs, so
-# the 26.4 fork keeps its own copy of the mixin that adds our section.
-$Plasmo22Exclusions = @(
+# Plasmo Voice 2.2 never came out for 1.21.9 and 1.21.10, so those forks keep
+# their own copy of the 2.1 mixin that adds our section to the settings.
+$Plasmo21OnlyExclusions = @(
     "org\sawiq\mixin\client\ActivationTabWidgetMixin.java"
 )
 $NeoForgeExclusions = @(
@@ -46,14 +50,14 @@ $NeoForgeExclusions = @(
 )
 
 $Forks = @(
-    @{ Name = "fabric-1.21.9";    Loader = "fabric" }
+    @{ Name = "fabric-1.21.9";    Loader = "fabric"; Plasmo21Only = $true }
     @{ Name = "fabric-1.21.11";   Loader = "fabric" }
     @{ Name = "fabric-26.1";   Loader = "fabric" }
     @{ Name = "fabric-26.2";   Loader = "fabric" }
     @{ Name = "fabric-26.3";   Loader = "fabric" }
-    @{ Name = "fabric-26.4";   Loader = "fabric"; Plasmo22 = $true }
-    @{ Name = "neoforge-1.21"; Loader = "neoforge" }
-    @{ Name = "neoforge-1.21.9";  Loader = "neoforge" }
+    @{ Name = "fabric-26.4";   Loader = "fabric" }
+    @{ Name = "neoforge-1.21"; Loader = "neoforge"; BothPlasmo = $true }
+    @{ Name = "neoforge-1.21.9";  Loader = "neoforge"; Plasmo21Only = $true }
     @{ Name = "neoforge-1.21.11"; Loader = "neoforge" }
     @{ Name = "neoforge-26.1"; Loader = "neoforge" }
     @{ Name = "neoforge-26.2"; Loader = "neoforge" }
@@ -104,14 +108,18 @@ foreach ($fork in $Forks) {
     if ($fork.Loader -eq "neoforge") {
         $exclusions = $CommonExclusions + $NeoForgeExclusions
     }
-    if ($fork.Plasmo22) {
-        $exclusions = $exclusions + $Plasmo22Exclusions
+    if ($fork.Plasmo21Only) {
+        $exclusions = $exclusions + $Plasmo21OnlyExclusions
+    }
+    $forkSourceRoots = $SourceRoots
+    if ($fork.BothPlasmo) {
+        $forkSourceRoots = $SourceRoots + $Plasmo21SourceRoot
     }
 
     $copied = 0
     $deleted = 0
 
-    foreach ($sourceRoot in $SourceRoots) {
+    foreach ($sourceRoot in $forkSourceRoots) {
         $sourceBase = Join-Path $Root $sourceRoot
         $targetBase = Join-Path $forkPath $sourceRoot
 

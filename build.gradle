@@ -34,6 +34,17 @@ loom {
     }
 }
 
+// Plasmo Voice 2.2 rebuilt the settings tabs, but 1.21.2, 1.21.3 and 1.21.5
+// never got it, so this jar runs on 2.1 too. The 2.1 mixin cannot compile
+// against 2.2, so it gets a source set of its own with 2.1 on the classpath
+// in place of 2.2.
+sourceSets {
+    plasmo21
+}
+loom.createRemapConfigurations(sourceSets.plasmo21)
+sourceSets.plasmo21.compileClasspath += sourceSets.main.output +
+        sourceSets.main.compileClasspath.filter { !it.name.startsWith("plasmo-voice") }
+
 dependencies {
     // To change the versions see the gradle.properties file
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -42,6 +53,7 @@ dependencies {
 
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
     modImplementation "maven.modrinth:plasmo-voice:${project.pv_version}"
+    modPlasmo21CompileOnly "maven.modrinth:plasmo-voice:${project.pv_legacy_version}"
 }
 
 processResources {
@@ -80,7 +92,12 @@ java {
     withSourcesJar()
 }
 
+sourcesJar {
+    from sourceSets.plasmo21.allSource
+}
+
 jar {
+    from sourceSets.plasmo21.output
     from("LICENSE.txt") {
         rename { "${it}_${project.archives_base_name}" }
     }

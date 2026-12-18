@@ -2,12 +2,14 @@
   "required": true,
   "minVersion": "0.8",
   "package": "org.sawiq.mixin",
+  "plugin": "org.sawiq.PlasmoVoiceMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
   ],
   "client": [
     "client.ActivationTabWidgetMixin",
     "client.HudIconRendererMixin",
+    "client.LegacyActivationTabWidgetMixin",
     "client.VoiceClientActivationMixin"
   ],
   "injectors": {

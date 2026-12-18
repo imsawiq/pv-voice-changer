@@ -35,10 +35,14 @@ import su.plo.voice.client.gui.settings.widget.ToggleButton;
  *
  * <p>Nothing else is greyed. Choosing a voice changes only what happens on
  * this machine, so somebody waiting to be unmuted can still set one up.</p>
+ *
+ * <p>Plasmo Voice 2.1 version of ActivationTabWidgetMixin. Its tabs are lists
+ * of scrollbar entries, which 2.2 removed, so this class is compiled against
+ * 2.1 in its own source set.</p>
  */
 @Mixin(ActivationTabWidget.class)
-public abstract class ActivationTabWidgetMixin extends AbstractHotKeysTabWidget {
-    protected ActivationTabWidgetMixin(VoiceSettingsScreen parent, PlasmoVoiceClient voiceClient, VoiceClientConfig config) {
+public abstract class LegacyActivationTabWidgetMixin extends AbstractHotKeysTabWidget {
+    protected LegacyActivationTabWidgetMixin(VoiceSettingsScreen parent, PlasmoVoiceClient voiceClient, VoiceClientConfig config) {
         super(parent, voiceClient, config);
     }
 

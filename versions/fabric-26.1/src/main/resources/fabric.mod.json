@@ -30,6 +30,6 @@
     "fabricloader": ">=${loader_version}",
     "fabric-api": "*",
     "minecraft": ">=26.1 <=26.1.2",
-    "plasmovoice": ">=2.1.8"
+    "plasmovoice": ">=2.2.0"
   }
 }

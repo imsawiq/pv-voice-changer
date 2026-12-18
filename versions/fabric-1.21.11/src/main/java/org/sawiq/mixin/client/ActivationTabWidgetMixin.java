@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import su.plo.config.entry.ConfigEntry;
 import su.plo.lib.mod.client.gui.components.Button;
+import su.plo.lib.mod.client.gui.components.CompositeColumnWidget;
 import su.plo.slib.api.chat.component.McTextComponent;
 import su.plo.slib.api.chat.style.McTextStyle;
 import su.plo.voice.api.client.PlasmoVoiceClient;
@@ -23,6 +24,7 @@ import su.plo.voice.client.gui.settings.VoiceSettingsScreen;
 import su.plo.voice.client.gui.settings.tab.AbstractHotKeysTabWidget;
 import su.plo.voice.client.gui.settings.tab.ActivationTabWidget;
 import su.plo.voice.client.gui.settings.widget.DropDownWidget;
+import su.plo.voice.client.gui.settings.widget.OptionWidget;
 import su.plo.voice.client.gui.settings.widget.ToggleButton;
 
 /**
@@ -35,6 +37,11 @@ import su.plo.voice.client.gui.settings.widget.ToggleButton;
  *
  * <p>Nothing else is greyed. Choosing a voice changes only what happens on
  * this machine, so somebody waiting to be unmuted can still set one up.</p>
+ *
+ * <p>Written for Plasmo Voice 2.2, which builds its tabs from categories of
+ * column widgets. Jars that still have to run on 2.1 carry
+ * LegacyActivationTabWidgetMixin as well, and PlasmoVoiceMixinPlugin picks
+ * one of the two.</p>
  */
 @Mixin(ActivationTabWidget.class)
 public abstract class ActivationTabWidgetMixin extends AbstractHotKeysTabWidget {
@@ -53,20 +60,20 @@ public abstract class ActivationTabWidgetMixin extends AbstractHotKeysTabWidget 
 
         boolean allowed = addon.isAllowedByServer();
 
-        this.addEntry(new CategoryEntry(tr("pvvoicechanger.tab.category")));
+        CompositeColumnWidget category = this.addCategory(tr("pvvoicechanger.tab.category"));
         if (!allowed) {
-            this.addEntry(pvvoicechanger$statusBanner(addon));
+            category.add(pvvoicechanger$statusBanner(addon));
         }
 
-        pvvoicechanger$addEnableToggle(addon, allowed);
-        pvvoicechanger$addPresetDropDown(addon);
+        category.add(pvvoicechanger$enableToggle(addon, allowed));
+        category.add(pvvoicechanger$presetDropDown(addon));
 
-        this.addEntry(this.createHotKey(
+        category.add(this.createHotKey(
                 "pvvoicechanger.tab.toggle_bind_label",
                 "pvvoicechanger.tab.toggle_bind.desc",
                 addon.getToggleHotkeyEntry()
         ));
-        this.addEntry(this.createHotKey(
+        category.add(this.createHotKey(
                 "pvvoicechanger.tab.open_studio_bind_label",
                 "pvvoicechanger.tab.open_studio_bind.desc",
                 addon.getOpenStudioHotkeyEntry()
@@ -75,10 +82,10 @@ public abstract class ActivationTabWidgetMixin extends AbstractHotKeysTabWidget 
         // The studio and the preset folder stay usable while the server says
         // no: the studio is where the reason is spelled out in full, and
         // someone locked out is exactly the person who wants to read it.
-        this.addEntry(new FullWidthEntry<>(new Button(
+        category.add(new Button(
                 0,
                 0,
-                220,
+                ELEMENT_WIDTH,
                 20,
                 tr("pvvoicechanger.tab.open_studio"),
                 button -> {
@@ -87,11 +94,11 @@ public abstract class ActivationTabWidgetMixin extends AbstractHotKeysTabWidget 
                     }
                 },
                 Button.NO_TOOLTIP
-        )));
-        this.addEntry(new FullWidthEntry<>(new Button(
+        ));
+        category.add(new Button(
                 0,
                 0,
-                220,
+                ELEMENT_WIDTH,
                 20,
                 tr("pvvoicechanger.tab.open_folder"),
                 button -> {
@@ -102,7 +109,7 @@ public abstract class ActivationTabWidgetMixin extends AbstractHotKeysTabWidget 
                     }
                 },
                 Button.NO_TOOLTIP
-        )));
+        ));
     }
 
     /**
@@ -111,7 +118,7 @@ public abstract class ActivationTabWidgetMixin extends AbstractHotKeysTabWidget 
      * their own preference is still remembered and comes back untouched the
      * moment the server allows it again.
      */
-    private void pvvoicechanger$addEnableToggle(VoiceChangerAddon addon, boolean allowed) {
+    private OptionWidget<ToggleButton> pvvoicechanger$enableToggle(VoiceChangerAddon addon, boolean allowed) {
         ConfigEntry<Boolean> shown = new ConfigEntry<>(allowed && addon.isEffectEnabled());
 
         // Driven from the entry rather than from the button's press action:
@@ -126,12 +133,13 @@ public abstract class ActivationTabWidgetMixin extends AbstractHotKeysTabWidget 
 
         ToggleButton toggle = new ToggleButton(shown, 0, 0, 124, 20);
         toggle.setActive(allowed);
-        this.addEntry(new OptionEntry<>(
+        return new OptionWidget<>(
+                this.parent,
                 tr("pvvoicechanger.tab.enable"),
                 toggle,
                 shown,
                 allowed ? tr("pvvoicechanger.tab.enable.desc") : pvvoicechanger$blockedTooltip(addon)
-        ));
+        );
     }
 
     /**
@@ -139,7 +147,7 @@ public abstract class ActivationTabWidgetMixin extends AbstractHotKeysTabWidget 
      * nothing that leaves the machine, and somebody waiting to be unmuted
      * should still be able to have a voice ready for when they are.
      */
-    private void pvvoicechanger$addPresetDropDown(VoiceChangerAddon addon) {
+    private OptionWidget<DropDownWidget> pvvoicechanger$presetDropDown(VoiceChangerAddon addon) {
         VoiceChangerPreset[] builtInPresets = VoiceChangerPreset.selectable();
         List<String> savedPresets = addon.getSavedPresetNamesCached();
         List<McTextComponent> presetLabels = Arrays.stream(builtInPresets)
@@ -158,10 +166,11 @@ public abstract class ActivationTabWidgetMixin extends AbstractHotKeysTabWidget 
                 20,
                 presetLabels.get(initialIndex),
                 presetLabels,
+                initialIndex,
                 false,
                 index -> {
                     presetIndexEntry.set(index);
-                    presetDropDown[0].setText(presetLabels.get(index));
+                    presetDropDown[0].setSelected(index, presetLabels.get(index));
 
                     if (index < builtInPresets.length) {
                         addon.applyBuiltInPreset(builtInPresets[index]);
@@ -175,12 +184,13 @@ public abstract class ActivationTabWidgetMixin extends AbstractHotKeysTabWidget 
                     }
                 }
         );
-        this.addEntry(new OptionEntry<>(
+        return new OptionWidget<>(
+                this.parent,
                 tr("pvvoicechanger.tab.preset"),
                 presetDropDown[0],
                 presetIndexEntry,
                 tr("pvvoicechanger.tab.preset.desc")
-        ));
+        );
     }
 
     /**
@@ -188,18 +198,18 @@ public abstract class ActivationTabWidgetMixin extends AbstractHotKeysTabWidget 
      * applies. Rendered as a button purely to get a full-width row; it is
      * inert and never becomes pressable.
      */
-    private FullWidthEntry<Button> pvvoicechanger$statusBanner(VoiceChangerAddon addon) {
+    private Button pvvoicechanger$statusBanner(VoiceChangerAddon addon) {
         Button banner = new Button(
                 0,
                 0,
-                220,
+                ELEMENT_WIDTH,
                 20,
                 pvvoicechanger$reasonLine(addon).withStyle(McTextStyle.RED),
                 Button.NO_ACTION,
                 Button.NO_TOOLTIP
         );
         banner.setActive(false);
-        return new FullWidthEntry<>(banner);
+        return banner;
     }
 
     /**

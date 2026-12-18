@@ -38,9 +38,10 @@ import su.plo.voice.client.gui.settings.widget.ToggleButton;
  * <p>Nothing else is greyed. Choosing a voice changes only what happens on
  * this machine, so somebody waiting to be unmuted can still set one up.</p>
  *
- * <p>Plasmo Voice 2.2, the only version for 26.4, builds its tabs from
- * categories of column widgets instead of list entries, so this fork adds the
- * rows to its own category.</p>
+ * <p>Written for Plasmo Voice 2.2, which builds its tabs from categories of
+ * column widgets. Jars that still have to run on 2.1 carry
+ * LegacyActivationTabWidgetMixin as well, and PlasmoVoiceMixinPlugin picks
+ * one of the two.</p>
  */
 @Mixin(ActivationTabWidget.class)
 public abstract class ActivationTabWidgetMixin extends AbstractHotKeysTabWidget {
