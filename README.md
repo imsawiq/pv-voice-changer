@@ -16,7 +16,7 @@ Fabric and NeoForge mod for **Plasmo Voice** that adds a full voice changer with
 - `versions/fabric-26.1` - Fabric build for Minecraft 26.1
 - `versions/fabric-26.2` - Fabric build for Minecraft 26.2
 - `versions/fabric-26.3` - Fabric build for Minecraft 26.3
-- `versions/fabric-26.4` - Fabric build for Minecraft 26.4
+- `versions/fabric-26.4` - Fabric build for Minecraft 26.4 - 26.4.1
 - `versions/neoforge-1.21` - NeoForge build for Minecraft 1.21 - 1.21.8
 - `versions/neoforge-1.21.9` - NeoForge build for Minecraft 1.21.9 - 1.21.10
 - `versions/neoforge-1.21.11` - NeoForge build for Minecraft 1.21.11
@@ -57,7 +57,7 @@ Fabric and NeoForge mod for **Plasmo Voice** that adds a full voice changer with
 | 26.1 - 26.1.2 | yes | yes |
 | 26.2 | yes | yes |
 | 26.3 | yes | yes |
-| 26.4 | yes | not yet, Plasmo Voice has no NeoForge build for 26.4 |
+| 26.4 - 26.4.1 | yes | not yet |
 
 Plasmo Voice 2.2 is required on 1.21.11 and newer. On 1.21 - 1.21.8 both 2.1 and 2.2 work, and 1.21.9 - 1.21.10 stay on 2.1, the last Plasmo Voice for them.
 
